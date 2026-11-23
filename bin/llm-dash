@@ -13,7 +13,8 @@ PORT="${DASH_PORT:-1230}"
 
 stop_existing() {
   # Match on the full project path so unrelated processes are not killed.
-  pkill -f "$PROJECT/.venv/bin/python3 main.py" 2>/dev/null || true
+  # uv runs the venv's python (python, python3 or python3.x) with a relative main.py
+  pkill -f "$PROJECT/.venv/bin/python[0-9.]* main.py" 2>/dev/null || true
   pkill -f "$PROJECT/main.py" 2>/dev/null || true
   sleep 1
 }
