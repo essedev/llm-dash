@@ -26,6 +26,10 @@ This document tells the story of the forks in the road and the reasons behind th
 
 LM Studio stays installed because it serves as the **model catalog** (`lms get`, `lms ls`), but we do not use the LM Studio server. Models live in `~/.lmstudio/models/` and mlx_lm.server points straight at them.
 
+## Second engine: omlx for models that stream from the SSD
+
+`mlx_lm.server` keeps the whole model in memory. Profiles with `engine = "omlx"` run on omlx instead, an MLX server that can stream a MoE model's routed experts from the SSD and keep only a share of them in RAM, under a cap in GB. The point is a model that stays usable while the rest of the machine keeps its memory: Inkling 2 Mini holds 14 GB instead of ~21, at 14-17 t/s. `llm-serve` writes omlx's per-model settings from `[profiles.<name>.omlx_settings]`; the dashboard recognizes the omlx server by the process listening on the LLM port.
+
 ## One active model at a time
 
 ### Mistake made

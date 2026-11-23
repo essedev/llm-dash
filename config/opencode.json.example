@@ -29,6 +29,10 @@
         "/Users/you/.lmstudio/models/lmstudio-community/Qwen3.8-27B-MLX-4bit": {
           "name": "Qwen3.8-27B (others, dense, ~7 t/s)",
           "limit": { "context": 65536, "output": 8192 }
+        },
+        "inkling-2-mini-oq4e": {
+          "name": "Inkling-2-Mini (omlx, 14 GB cap; id = model directory name)",
+          "limit": { "context": 65536, "output": 8192 }
         }
       }
     }

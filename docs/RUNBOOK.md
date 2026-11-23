@@ -45,9 +45,13 @@ llm-up qwen35-9b          # Qwen3.5-9B
 | `llm-dash --bg` | Dashboard in the background | 1s |
 | `llm-dash stop` | Stop the dashboard | <1s |
 
-Profiles: `coder` (Qwen3.6, default), `qwen38` (Qwen3.8-27B), `qwen35-9b` (Qwen3.5-9B). Full list: `make models`.
+Profiles: `coder` (Qwen3.6, default), `inkling` (Inkling 2 Mini on omlx, 14 GB cap), `qwen38` (Qwen3.8-27B), `qwen35-9b` (Qwen3.5-9B). Full list: `make models`.
 
-Env overrides: `PORT=1235 llm-serve coder`, `THINK=false llm-serve coder`.
+Env overrides: `PORT=1235 llm-serve coder`, `THINK=false llm-serve coder`, `OMLX_BIN=/path/to/omlx llm-serve inkling`.
+
+### omlx profiles (RAM cap)
+
+`inkling` runs on omlx (`engine = "omlx"` in the TOML): `llm-up inkling`, `llm-down` and the dashboard buttons work as for the other profiles. omlx keeps its data in `~/.llm-dash/omlx/<profile>/` (settings, logs in `logs/server.log`, a paged prefix cache capped at 4 GB). The cap (`moe_expert_offload_max_gb`) bounds the memory the model holds: the share of experts in RAM is set at load and adjusted after the first long prompt. After `ttl_seconds` without requests omlx unloads the model and frees the RAM; the next request loads it again (~20-30 s).
 
 ## End of session
 

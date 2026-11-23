@@ -30,6 +30,29 @@ PROFILE_CONFIG="$(python3 "$CONFIG_HELPER" profile "$PROFILE")" || exit 1
 eval "$PROFILE_CONFIG"
 PORT="${_USER_PORT:-$PORT}"
 
+if [[ "$ENGINE" == omlx ]]; then
+  # omlx serves every model directory under --model-dir: give it one holding
+  # only this profile's model, and its settings (RAM cap, drafts, idle unload).
+  OMLX_BIN="${OMLX_BIN:-$(python3 "$CONFIG_HELPER" server omlx_bin)}"
+  OMLX_BIN="$(command -v "$OMLX_BIN" || echo "$OMLX_BIN")"
+  BASE="$HOME/.llm-dash/omlx/$PROFILE"
+  MODEL_ID="$(basename "$MODEL")"
+  [[ -d "$MODEL" ]] || { echo "ERROR: model not found in $MODEL" >&2; exit 1; }
+  [[ -x "$OMLX_BIN" ]] || { echo "ERROR: omlx not found at $OMLX_BIN" >&2; exit 1; }
+  mkdir -p "$BASE/models"
+  find "$BASE/models" -mindepth 1 -maxdepth 1 -type l -delete
+  ln -s "$MODEL" "$BASE/models/$MODEL_ID"
+  printf '{"version": 3, "models": {"%s": %s}}\n' "$MODEL_ID" "$OMLX_SETTINGS" > "$BASE/model_settings.json"
+  echo ">>> Profile:  $PROFILE (omlx)"
+  echo ">>> Model:    $MODEL_ID"
+  echo ">>> Settings: $OMLX_SETTINGS"
+  echo ">>> Endpoint: http://127.0.0.1:$PORT/v1"
+  echo
+  export OMLX_PREFILL_STEP_SIZE="$PREFILL_STEP"
+  exec "$OMLX_BIN" serve --model-dir "$BASE/models" --base-path "$BASE" --host 127.0.0.1 --port "$PORT" \
+    --headless --max-concurrent-requests 1 --memory-guard off --paged-ssd-cache-max-size 4GB
+fi
+
 if [[ ! -d "$MODEL" ]]; then
   echo "ERROR: model not found in $MODEL" >&2
   exit 1

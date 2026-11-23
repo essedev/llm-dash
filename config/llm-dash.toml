@@ -9,6 +9,8 @@ models_dir = "~/.lmstudio/models"
 wired_limit_mb = 28000
 # Profile used by llm-up, llm-serve and make up when none is given.
 default_profile = "coder"
+# omlx executable for profiles with engine = "omlx" (OMLX_BIN overrides it).
+omlx_bin = "omlx"
 
 [hardware]
 pressure_high_percent = 88
@@ -29,6 +31,27 @@ note = "SWE-bench 73.4%, ~25-27 t/s"
 
 [profiles.coder.chat_template_args]
 enable_thinking = true
+
+# Served by omlx instead of mlx_lm.server: the routed experts stream from the
+# SSD under a RAM cap, so the model leaves most of the memory to other apps.
+[profiles.inkling]
+label = "Inkling-2-Mini (14 GB cap)"
+tag = "inkling · SSD streaming"
+engine = "omlx"
+path = "~/models/omlx-models/inkling-2-mini-oq4e"
+size_gb = 14
+ctx = 65536
+tier = "default"
+prefill_step = 2048
+note = "omlx, 14 GB RAM cap, experts from SSD, DSpark drafts, unloads after 15 min idle"
+
+[profiles.inkling.omlx_settings]
+moe_expert_offload_enabled = true
+moe_expert_offload_resident_fraction = 0.5
+moe_expert_offload_max_gb = 14
+mtp_enabled = true
+mtp_adaptive_max_depth = 2
+ttl_seconds = 900
 
 # Other tier: startable, but not agentic daily drivers (see docs/MODELS.md).
 

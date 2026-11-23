@@ -3,7 +3,8 @@
 
 Usage:
   _config.py list                  list the profiles by tier
-  _config.py profile <name>        print MODEL=, LABEL=, NOTE=, CHAT_ARGS=, PORT=
+  _config.py profile <name>        print MODEL=, LABEL=, NOTE=, CHAT_ARGS=, PORT=, ENGINE=,
+                                   PREFILL_STEP=, OMLX_SETTINGS=
   _config.py server <field>        print one value from [server]
 """
 from __future__ import annotations
@@ -70,7 +71,8 @@ def cmd_profile(name: str) -> None:
 
     p = profiles[name]
     models_dir = os.path.expanduser(cfg["server"]["models_dir"])
-    model_path = os.path.join(models_dir, p["path"])
+    # A path starting with ~ or / is a model outside models_dir (omlx models).
+    model_path = os.path.join(models_dir, os.path.expanduser(p["path"]))
 
     print(f"MODEL={_sq(model_path)}")
     print(f"LABEL={_sq(p['label'])}")
@@ -94,6 +96,12 @@ def cmd_profile(name: str) -> None:
         print("CHAT_ARGS=''")
 
     print(f"PORT={cfg['server']['llm_port']}")
+    # engine = "omlx" serves the profile with omlx (expert streaming from SSD
+    # under a RAM cap) instead of mlx_lm.server; omlx_settings are its
+    # per-model settings, written to its model_settings.json at start.
+    print(f"ENGINE={_sq(p.get('engine', 'mlx_lm'))}")
+    print(f"PREFILL_STEP={int(p.get('prefill_step', 2048))}")
+    print(f"OMLX_SETTINGS={_sq(json.dumps(p.get('omlx_settings', {})))}")
 
 
 def cmd_server(field: str) -> None:

@@ -11,6 +11,7 @@ MoE models in MLX format, >=16 GB, with tool calling parsed natively by `mlx_lm.
 | Profile | Model | Size | Role |
 |---|---|---|---|
 | `coder` | `unsloth/Qwen3.6-35B-A3B-UD-MLX-4bit` | 20 GB | **Default profile** (`server.default_profile`): agentic coding, SWE-bench 73.4%, reasoning on |
+| `inkling` | `~/models/omlx-models/inkling-2-mini-oq4e` (Inkling 2 Mini, oQ4e with its DSpark draft) | 14 GB cap | Served by **omlx** (`engine = "omlx"`): the routed experts stream from the SSD under a 14 GB RAM cap, leaving ~18 GB to other apps. Tool calls parsed by omlx. Measured on the M5: decode 14-17 t/s, prefill ~400 t/s on 4k-token prompts, later agent turns under 1 s with the prefix cache. Unloads after 15 min idle (`ttl_seconds`). Needs omlx with expert offload for Inkling (see `omlx_bin`) |
 
 ### Other (on disk, not daily drivers)
 

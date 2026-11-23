@@ -41,6 +41,7 @@ Decide the tier of each model on disk with this logic, based on the real finding
 
 - **`default`** (agentic daily driver profile): format MLX **AND** on-disk size >= ~16 GB **AND** a family with tool calling parsed by `mlx_lm.server`. Supported parsers: GLM-4.7 (GLM47), Qwen3 / Qwen3-Coder, Kimi K2, MiniMax M2.
 - **`other`** (startable profile but not a daily driver): MLX servable by `mlx_lm.server`, but with at least one caveat: size < 16 GB (below the reliable agentic floor) **or** a family whose tool parser is NOT natively supported (Qwen2.5-Coder, Mistral, Gemma, DeepSeek-V2 → they run in chat but without reliable tool calling).
+- **omlx profiles** (`engine = "omlx"`): models served by omlx instead of `mlx_lm.server`, typically to stream the experts from the SSD under a RAM cap. Their `path` may be absolute (`~/...`, outside `models_dir`), their settings live in `[profiles.<name>.omlx_settings]`, and in both `opencode.json` files the model key is the model **directory name** (omlx's model id), not the full path. Leave them as they are unless their directory is gone.
 - **NOT a profile** (present on disk but outside `config/llm-dash.toml`; in `MODELS.md` it stays documented with profile `-`):
   - **GGUF** format → `mlx_lm.server` only loads MLX, it is not servable here;
   - **vision-only** model used for screenshots/UI (e.g. Qwen3-VL) → different use case, not a text profile;
